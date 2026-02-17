@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                 String               @id @default(uuid())
+  email              String               @unique
+  password           String
+  credits            Int                  @default(0)
+  apiKeys            ApiKey[]
+  onRampTransactions OnRampTransaction[]
+  conversations      Conversation[]
+
+  @@index([email])
+}
+
+model ApiKey {
+  id               String         @id @default(uuid())
+  userId           String
+  name             String
+  apiKey           String         @unique
+  disabled         Boolean        @default(false)
+  deleted          Boolean        @default(false)
+  lastUsed         DateTime?
+  creditsConsumed  Int            @default(0)
+  user             User           @relation(fields: [userId], references: [id])
+  conversations    Conversation[]
+
+  @@index([userId])
+  @@index([apiKey])
+}
+
+model Company {
+  id      String  @id @default(uuid())
+  name    String  @unique
+  website String  @unique
+  models  Model[]
+
+  @@index([name])
+}
+
+model Model {
+  id                    String                 @id @default(uuid())
+  name                  String                 @unique
+  slug                  String                 @unique
+  companyId             String
+  company               Company                @relation(fields: [companyId], references: [id])
+  modelProviderMappings ModelProviderMapping[]
+
+  @@index([companyId])
+  @@index([slug])
+}
+
+model Provider {
+  id                    String                 @id @default(uuid())
+  name                  String                 @unique
+  website               String                 @unique
+  modelProviderMappings ModelProviderMapping[]
+
+  @@index([name])
+}
+
+model ModelProviderMapping {
+  id               String         @id @default(uuid())
+  modelId          String
+  providerId       String
+  inputTokenCost   Int
+  outputTokenCost  Int
+  model            Model          @relation(fields: [modelId], references: [id])
+  provider         Provider       @relation(fields: [providerId], references: [id])
+  conversations    Conversation[]
+
+  @@unique([modelId, providerId])
+  @@index([modelId])
+  @@index([providerId])
+}
+
+model OnRampTransaction {
+  id      String @id @default(uuid())
+  userId  String
+  amount  Int
+  status  String
+  user    User   @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Conversation {
+  id                     String               @id @default(uuid())
+  userId                 String
+  apiKeyId               String
+  modelProviderMappingId String
+  input                  String
+  output                 String
+  inputTokenCount        Int
+  outputTokenCount       Int
+  createdAt              DateTime             @default(now())
+  user                   User                 @relation(fields: [userId], references: [id])
+  apiKey                 ApiKey               @relation(fields: [apiKeyId], references: [id])
+  modelProviderMapping   ModelProviderMapping @relation(fields: [modelProviderMappingId], references: [id])
+
+  @@index([userId])
+  @@index([apiKeyId])
+  @@index([modelProviderMappingId])
+  @@index([createdAt])
+}
