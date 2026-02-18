@@ -7,7 +7,7 @@ export namespace AuthModel{
     })
 
     export const signUpResponseSchema= t.Object({
-        token: t.String()
+        id: t.String()
     })
 
     export const signInSchema = t.Object({
@@ -16,7 +16,7 @@ export namespace AuthModel{
     })
 
     export const signInResponseSchema= t.Object({
-        id: t.String()
+        message: t.Literal("Signed in successfully")
     })
     export const signupFailedResponseSchema = t.Object({
         message: t.Literal("Error while signing up")
