@@ -41,6 +41,6 @@ export namespace AuthModel{
     export type signupFailedResponseSchema = typeof signupFailedResponseSchema.static
     export type profileResponseSchema      = typeof profileResponseSchema.static
     export type profileResponseErrorSchema = typeof profileResponseErrorSchema.static
-    export type signinFailedResponseSchema       = typeof signinFailedResponseSchema.static
+    export type signinFailedResponseSchema = typeof signinFailedResponseSchema.static
 }
 
